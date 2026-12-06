@@ -1,0 +1,97 @@
+# Free42-BENCH
+
+**Version 1.0.0**
+
+A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
+It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
+and shows everything on the DM42's full 400 × 240 pixel graphics screen.
+
+| Spiro | 3D surface | Results |
+|---|---|---|
+| ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results](img/results.png) |
+
+*(Screenshots from Plus42 in DM42 mode in a browser. The times are that PC's, not a DM42's.)*
+
+## Files
+
+| File | |
+|---|---|
+| `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors or warnings. |
+| `BENCH.raw` | The encoded program (4603 bytes), ready to copy to the DM42. |
+
+## Running it
+
+1. Copy `BENCH.raw` to the DM42 (USB disk mode) and load it with **SETUP → File → Load Program**,
+   or encode `BENCH.txt` yourself.
+2. `XEQ "BENCH"`.
+3. The program draws the Spiro and 3D screens, then fills in the results table one test at a time.
+   When the table is done, it plays a short tune and waits for a key.
+4. Press any key. The calculator goes back to the normal display, with `T=… MS n/10` in ALPHA and the total time in milliseconds in X.
+   The per-test results are left in the 10 × 2 matrix `"BRES"`, with milliseconds in column 1 and pass = 1 / fail = 0 in column 2.
+
+### Small displays (Free42, Plus42 on a PC)
+
+BENCH checks the screen size before drawing anything.
+On a DM42 it reads the resolution from `"ResX"`/`"ResY"` after `STO "GrMod"`; anywhere else it uses `WIDTH`/`HEIGHT`.
+
+- **400 × 240 or larger:** the full graphics screens. This covers the DM42, and Plus42 with its display set to 67 × 30 characters or more.
+- **Smaller, such as Free42's 131 × 16:** text mode. The same ten tests run and are timed in the same way, but there is no title screen,
+  pictures or results table, and the program doesn't wait for a key at the end. The result is in ALPHA, X and `"BRES"`.
+  If printing is on (`PRON`), each test's line is also printed, for example `8 QUEENS 8.62 MS OK`.
+
+On a calculator that isn't a DM42, BENCH removes the `GrMod` variable it creates, unless one was already there.
+
+The program also has a global label `BFN`. This is the function that SOLVE and INTEG call, and it isn't meant to be run by hand.
+
+## The tests
+
+| # | Test | What it uses |
+|---|---|---|
+| 1 | SPIRO | A hypotrochoid with 1100 points, made with complex numbers: `E^X` gives the step rotors, and each point is a complex multiplication. Also `PIXEL` and the frame lines. |
+| 2 | 3D SURFACE | z = f(x)·f(y) with f(t) = e^(−t²/9)·cos 1.7t. Hidden lines are removed with a floating horizon. Uses about 600 registers through `IND`. |
+| 3 | 8 QUEENS | The classic calculator benchmark: the first solution, with 876 placements tried. |
+| 4 | REAL MATH | 40 extended "Savage" round trips (x², √, LN/E^X, LOG/10^X, TAN/ATAN, the hyperbolics, SIN/ASIN, COS/ACOS, LN1+X/E^X-1, Y^X, →HMS/→HR, →DEG/→RAD, →POL/→REC), plus GAMMA, COMB, PERM, N!, MOD, %CH, % |
+| 5 | COMPLEX | 30 round trips of complex functions (SQRT, X², E^X/LN, LOG/10^X, SIN/ASIN, COS/ACOS, TAN/ATAN, SINH/ASINH, 1/X, Y^X) |
+| 6 | MATRIX | A 10 × 10 matrix built with INDEX, RCLIJ, STOEL and J+, then DET, INVRT, ×, TRANS, ÷ (a linear solve), DOT, UVEC, FNRM, RNRM and RSUM |
+| 7 | STATISTICS | 80 points with Σ+, then LINF, CORR, SLOPE, YINT, MEAN, SDEV, FCSTY and SUM |
+| 8 | SOLVER | PGMSLV/SOLVE: x³ − 2x − 5 = 0, cos x = x and xˣ = 10 |
+| 9 | INTEGRATOR | PGMINT/INTEG, with ACC set to 1E-9: ∫₀¹ e^(−x²) dx and ∫₀¹ 4/(1+x²) dx = π |
+| 10 | ALPHA/BASE | String hashing with ATOX, ALENG, POSA and AROT, then ROTXY, XOR, AND, OR, NOT and BASE+, the date functions DDAYS, DOW and DATE+, and FUNC with a local variable (LSTO) |
+
+Free42's `TIME` only counts in hundredths of a second. To get usable millisecond figures on fast machines,
+each test runs again and again until at least 0.5 s has passed, and its time is the elapsed time divided by the number of runs.
+On a DM42 most tests already take longer than that, so they run once. On a PC emulator each test runs hundreds of times.
+Each test's checksum is compared with a reference value, which is exact for the integer tests
+and within a small relative tolerance for the others. A ✓ or ✗ is shown on that test's row.
+The bars show each test's time relative to the slowest one.
+The total is the sum of the per-run times. It doesn't include the drawing of the results screen or the pauses.
+
+All text on the graphics screen comes from a 5 × 7 font built into the program and drawn with `AGRAPH`.
+The title uses the same font at double size.
+
+## Running time
+
+The goal is well under a minute on a DM42 running on batteries.
+This is an estimate from the emulator, scaled using published DM42 timings for the 8 Queens benchmark: about 45 s on batteries,
+with the tests themselves about 40 s of that, and roughly half on USB power. It hasn't been timed on a real DM42 yet.
+If the 3D or Spiro screens draw slower than expected, lower the point count `1100` in test 1 or the line count `0.02` (21 lines) in test 2.
+Changing a test changes its checksum, so update its reference value (labels 71–80) to match.
+
+## What it changes and restores
+
+- It saves `REGS` (registers and SIZE) to a variable `BREGS` and restores it at the end. It uses SIZE 600 while running.
+- It restores the Σ-register pointer, the angle mode (DEG/RAD/GRAD), the date format (MDY/DMY/YMD) and flags 34/35.
+- It runs with a local 4-level stack (`L4STK`), so it works in NSTK mode too. The stack contents aren't kept.
+- It sets the curve-fit model to LINF.
+- If you stop it partway (EXIT or R/S), nothing is restored and `BREGS` is left behind:
+  `RCL "BREGS"` `STO "REGS"` gets your registers back, and `0` `STO "GrMod"` gets the normal display back.
+
+## Requirements
+
+For the graphics: a SwissMicros DM42 with firmware that has `GrMod`, or Plus42 with a display of at least 400 × 240 pixels.
+Text mode runs on Free42 3.0.11 or later, which is the first version with `WIDTH` and `HEIGHT`, and on any Plus42.
+BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
+
+## Version history
+
+- **1.0.0** (2026-12-06): first release.

@@ -1,0 +1,1677 @@
+; =====================================================================
+;  BENCH v1.0.0 - Free42 / DM42 benchmark & graphics showcase
+;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
+;  text-only results on smaller displays (Free42, small Plus42).
+;  10 tests timed in ms (repeated until >= 0.5 s for resolution),
+;  each checked against a reference value.
+;  Restores your registers, SIZE, Sigma-register, angle & date mode.
+;  Sets the curve-fit model to LINF.
+; =====================================================================
+LBL "BENCH"
+XEQ 01                ; run in a subroutine (local 4-level stack)
+RTN
+LBL 01
+L4STK
+RCL "REGS"            ; save registers + SIZE
+STO "BREGS"
+SIZE 600
+SIGMAREG?
+STO 33
+0
+FS? 31                ; DMY
+1
+STO 34
+0
+FS? 67                ; YMD
+1
+STO 35
+0
+FS? 42                ; GRAD
+1
+STO 36
+0
+FS? 43                ; RAD
+1
+STO 37
+0
+FS? 34                ; AGRAPH mode flags
+1
+STO 38
+0
+FS? 35
+1
+STO 39
+CF 34
+CF 35
+RAD
+CLA
+; font: char code, 5 column bytes packed base 256
+48
+267450405182
+XEQ 04
+49
+1082081792
+XEQ 04
+50
+301877780802
+XEQ 04
+51
+211716227361
+XEQ 04
+52
+70851367960
+XEQ 04
+53
+245975303463
+XEQ 04
+54
+207387970108
+XEQ 04
+55
+12969406721
+XEQ 04
+56
+233157773622
+XEQ 04
+57
+129541687558
+XEQ 04
+65
+541452210558
+XEQ 04
+66
+233157773695
+XEQ 04
+67
+147123683646
+XEQ 04
+68
+120833786239
+XEQ 04
+69
+280402413951
+XEQ 04
+70
+4446554495
+XEQ 04
+71
+525215547710
+XEQ 04
+72
+545595590783
+XEQ 04
+73
+1098858752
+XEQ 04
+74
+5356208160
+XEQ 04
+75
+279744612479
+XEQ 04
+76
+275955859583
+XEQ 04
+77
+545495188095
+XEQ 04
+78
+545729807487
+XEQ 04
+79
+267382767934
+XEQ 04
+80
+25921390975
+XEQ 04
+81
+404285899070
+XEQ 04
+82
+301337217407
+XEQ 04
+83
+211682937158
+XEQ 04
+84
+4320067841
+XEQ 04
+85
+271660892223
+XEQ 04
+86
+133685059615
+XEQ 04
+87
+271660367935
+XEQ 04
+88
+425537836131
+XEQ 04
+89
+30206330887
+XEQ 04
+90
+288925241697
+XEQ 04
+46
+6316032
+XEQ 04
+58
+3552768
+XEQ 04
+45
+34494482440
+XEQ 04
+47
+8657571872
+XEQ 04
+43
+34498021384
+XEQ 04
+42
+17315143696
+XEQ 04
+61
+86236206100
+XEQ 04
+40
+1092754432
+XEQ 04
+41
+472006912
+XEQ 04
+33
+146364961826
+XEQ 04
+; bit-doubling table for the big font (R110..R125)
+10
+0
+XEQ 04
+11
+3
+XEQ 04
+12
+12
+XEQ 04
+13
+15
+XEQ 04
+14
+48
+XEQ 04
+15
+51
+XEQ 04
+16
+60
+XEQ 04
+17
+63
+XEQ 04
+18
+192
+XEQ 04
+19
+195
+XEQ 04
+20
+204
+XEQ 04
+21
+207
+XEQ 04
+22
+240
+XEQ 04
+23
+243
+XEQ 04
+24
+252
+XEQ 04
+25
+255
+XEQ 04
+; ---------------- which screen? ----------------
+0
+SF 25
+RCL "GrMod"           ; did GrMod exist before? (R83)
+FS?C 25
+1
+STO 83
+3
+STO "GrMod"           ; DM42: 400x240 graphics
+SF 25
+RCL "ResX"            ; DM42 only: resolution in pixels
+FC?C 25
+GTO I
+RCL "ResY"
+X<>Y
+GTO H
+LBL I                 ; Free42 / Plus42: display size
+HEIGHT
+WIDTH
+LBL H
+STO 46
+X<>Y
+STO 47
+0
+STO 87                ; R87 = 1: graphics screens
+RCL 46
+400
+X>Y?
+GTO J
+RCL 47
+240
+X>Y?
+GTO J
+1
+STO 87
+LBL J
+RCL 87
+X=0?
+GTO A                 ; small display: text mode, no title screen
+CLLCD
+XEQ 61                ; frame
+100
+STO 90
+128
+STO 91
+"FREE42 BENCH"
+XEQ 95
+122
+STO 90
+161
+STO 91
+"VERSION 1.0.0"
+XEQ 94
+LBL A
+TONE 9
+; ---------------- main loop: tests 1..10 ----------------
+0
+STO 48                ; pass count
+STO 49                ; total time
+1.01
+STO 41
+LBL 02
+RCL 41
+IP
+STO 46                ; k
+10
++
+STO 43                ; test label 11..20
+0
+STO 45                ; runs
+TIME
+STO 42
+LBL 10                ; repeat the test until >= 0.5 s has passed
+XEQ IND 43            ; run test k -> checksum in X
+STO 44
+1
+STO+ 45
+XEQ 03                ; elapsed seconds
+0.5
+X>Y?
+GTO 10
+RDN
+RCL/ 45
+1000
+*                     ; ms per run
+STO+ 49
+RCL 46
+50
++
+X<>Y
+STO IND ST Y          ; R51..R60 = times
+RCL 44
+RCL 46
+60
++
+X<>Y
+STO IND ST Y          ; R61..R70 = checksums
+RCL 46
+70
++
+XEQ IND ST X          ; reference: Y=tolerance X=expected
+XEQ 81                ; -> 1 pass / 0 fail
+STO+ 48
+RCL 46
+70
++
+X<>Y
+STO IND ST Y          ; R71..R80 = pass flags
+RCL 46
+3
+X<=Y?
+GTO 05
+RCL 87
+X!=0?
+PSE                   ; tests 1,2 are pictures: show them a moment
+RCL 46
+1
+X=Y?
+GTO 06
+XEQ 62                ; after the 3D test: results screen
+1
+XEQ 63
+2
+XEQ 63
+GTO 06
+LBL 05
+RCL 46
+XEQ 63                ; add the result row
+LBL 06
+ISG 41
+GTO 02
+XEQ 64                ; bars, total, footer
+XEQ B                 ; results matrix "BRES" (+ printout in text mode)
+TONE 5
+TONE 7
+TONE 9
+RCL 87
+X!=0?
+GETKEY                ; graphics: wait for any key
+0
+STO "GrMod"
+RCL 83
+X=0?
+CLV "GrMod"           ; not a DM42: remove the variable we made
+GTO G
+LBL 03                ; seconds since R42 (TIME has 0.01 s resolution)
+TIME
+RCL 42
+HMS-
+->HR
+3600
+*
+X>=0?
+RTN
+86400
++                     ; midnight wrap
+RTN
+LBL G
+; ---------------- restore modes ----------------
+LINF
+RCL 33
+SIGMAREG IND ST X
+MDY
+RCL 34
+X!=0?
+DMY
+RCL 35
+X!=0?
+YMD
+DEG
+RCL 36
+X!=0?
+GRAD
+RCL 37
+X!=0?
+RAD
+CF 34
+CF 35
+RCL 38
+X!=0?
+SF 34
+RCL 39
+X!=0?
+SF 35
+"T="                  ; result message
+RCL 49
+XEQ 65
+├" MS "
+XEQ c
+├"/10"
+RCL 49                ; X = total ms
+RCL "BREGS"           ; restore registers + SIZE
+STO "REGS"
+RDN
+CLV "BREGS"
+AVIEW
+RTN
+; =====================================================================
+;  Test 1  SPIRO: hypotrochoid drawn with a complex rotor recurrence
+; =====================================================================
+LBL 11
+CLLCD
+XEQ 61
+1100
+STO 01                ; points
+PI
+8
+*                     ; period 8 pi (R=7, r=4, d=6)
+RCL 01
+/
+STO 02                ; dt
+0
+RCL 02
+COMPLEX
+E^X
+STO "BW1"              ; w1 = e^(i dt)
+0
+RCL 02
+-0.75
+*
+COMPLEX
+E^X
+STO "BW2"              ; w2 = e^(-i 3/4 dt)
+37.5
+STO "BU"               ; u = (R-r) * 12.5 px
+75
+STO "BV"               ; v =   d   * 12.5 px
+LBL 21
+RCL "BU"
+RCL* "BW1"
+STO "BU"
+RCL "BV"
+RCL* "BW2"
+STO "BV"
+RCL+ "BU"               ; z = u + v
+COMPLEX               ; Y=re X=im
+120
+X<>Y
+-                     ; row = 120 - im
+X<>Y
+200
++                     ; col = 200 + re
+PIXEL
+DSE 01
+GTO 21
+RCL "BU"
+RCL+ "BV"
+COMPLEX
++                     ; checksum
+CLV "BU"
+CLV "BV"
+CLV "BW1"
+CLV "BW2"
+RTN
+; =====================================================================
+;  Test 2  3D SURFACE, hidden lines removed with a floating horizon
+;  z = f(x) f(y),  f(t) = exp(-t^2/9) cos(1.7 t)
+; =====================================================================
+LBL 12
+CLLCD
+XEQ 61
+200.31                ; f(x) table R200..R310, x = -4..4
+STO 01
+LBL 22
+RCL 01
+IP
+255
+-
+55
+/
+4
+*
+XEQ 28
+RCL 01
+IP
+X<>Y
+STO IND ST Y
+ISG 01
+GTO 22
+320.34                ; g(y) table R320..R340, scaled by 55 px
+STO 01
+LBL 23
+RCL 01
+IP
+330
+-
+2.5
+/
+XEQ 28
+55
+*
+RCL 01
+IP
+X<>Y
+STO IND ST Y
+ISG 01
+GTO 23
+400.58                ; horizon R400..R580 = 999
+STO 01
+999
+LBL 24
+STO IND 01
+ISG 01
+GTO 24
+0
+STO 10                ; visible points
+0.02
+STO 02                ; j = 0..20, front to back
+LBL 25
+RCL 02
+IP
+320
++
+RCL IND ST X
+STO 03                ; g(y_j)
+RCL 02
+IP
+5
+*
+186
+X<>Y
+-
+STO 07                ; base row of line j
+RCL 02
+IP
+6
+*
+30
++
+STO 09                ; first column
+RCL 02
+IP
+3
+*
+400.999
++
+STO 08                ; horizon pointer
+200.31
+STO 05                ; f(x_i) pointer
+LBL 26
+RCL IND 05
+RCL* 03
+RCL 07
+X<>Y
+-                     ; screen row
+RCL IND 08
+X<=Y?
+GTO 27                ; below horizon: hidden
+X<>Y
+STO IND 08
+RCL 09
+PIXEL
+1
+STO+ 10
+LBL 27
+ISG 08
+CLX
+2
+STO+ 09
+ISG 05
+GTO 26
+ISG 02
+GTO 25
+RCL 10                ; checksum = visible points
+RTN
+LBL 28                ; f(t)
+ENTER
+X^2
+-9
+/
+E^X
+X<>Y
+1.7
+*
+COS
+*
+RTN
+; =====================================================================
+;  Test 3  8 QUEENS (classic calculator benchmark, first solution)
+; =====================================================================
+LBL 13
+8
+STO 11
+0
+STO 00
+STO 10
+LBL 30
+RCL 11
+RCL 00
+X=Y?
+GTO 35
+1
+STO+ 00
+RCL 11
+STO IND 00
+LBL 31
+1
+STO+ 10
+RCL 00
+STO 09
+LBL 32
+DSE 09
+GTO 33
+GTO 30
+LBL 33
+RCL IND 00
+RCL IND 09
+-
+X=0?
+GTO 34
+ABS
+RCL 00
+RCL 09
+-
+X!=Y?
+GTO 32
+LBL 34
+DSE IND 00
+GTO 31
+DSE 00
+GTO 34
+LBL 35
+1.008
+STO 09
+RCL 10                ; checksum = 876 then the 8 columns
+LBL 36
+10
+*
+RCL IND 09
++
+ISG 09
+GTO 36
+RTN
+; =====================================================================
+;  Test 4  REAL MATH: extended Savage round trips + misc functions
+; =====================================================================
+LBL 14
+1
+STO 00
+0
+STO 02
+40
+STO 01
+LBL 37
+RCL 00
+X^2
+SQRT
+LN
+E^X
+LOG
+10^X
+ATAN
+TAN
+SINH
+ASINH
+COSH
+ACOSH
+1/X
+SIN
+ASIN
+COS
+ACOS
+TANH
+ATANH
+LN1+X
+E^X-1
+1/X
+3
+Y^X
+3
+1/X
+Y^X
+->HMS
+->HR
+->DEG
+->RAD
+1
+X<>Y
+->POL
+->REC
+1
++
+STO 00
+RCL 01
+GAMMA
+LN
+STO+ 02
+RCL 01
+10
++
+5
+COMB
+RCL 01
+10
++
+3
+PERM
+/
+STO+ 02
+RCL 01
+4
+MOD
+N!
+STO+ 02
+RCL 01
+11
+%CH
+STO+ 02
+RCL 01
+PI
+*
+FP
+SIGN
+RCL 01
+%
+STO+ 02
+DSE 01
+GTO 37
+RCL 00
+RCL+ 02
+RTN
+; =====================================================================
+;  Test 5  COMPLEX: round trips of complex functions
+; =====================================================================
+LBL 15
+0.5
+0.3
+COMPLEX
+STO "BC"
+30
+STO 01
+LBL 38
+RCL "BC"
+SQRT
+X^2
+E^X
+LN
+LOG
+10^X
+SIN
+ASIN
+COS
+ACOS
+TAN
+ATAN
+SINH
+ASINH
+1/X
+1/X
+3
+Y^X
+3
+1/X
+Y^X
+0.02
+0.01
+COMPLEX
++
+STO "BC"
+DSE 01
+GTO 38
+RCL "BC"
+CLV "BC"
+COMPLEX
++
+RTN
+; =====================================================================
+;  Test 6  MATRIX: 10x10 build, DET, INVRT, multiply, solve, norms
+; =====================================================================
+LBL 16
+10
+ENTER
+NEWMAT
+STO "BMA"
+INDEX "BMA"
+100
+STO 01
+LBL 39
+RCLIJ
+-
+ABS
+1
++
+1/X                   ; 1/(1+|i-j|)
+RCLIJ
++
+1
+-
+1/X                   ; + 1/(i+j-1)
++
+STOEL
+J+
+DSE 01
+GTO 39
+RCL "BMA"
+DET
+STO 02
+RCL "BMA"
+INVRT
+STO "BMB"
+RCL "BMA"
+X<>Y
+*
+FNRM                  ; |A*inv(A)| = sqrt(10)
+STO+ 02
+RCL "BMA"
+TRANS
+RCL "BMA"
+-
+FNRM                  ; symmetric -> 0
+STO+ 02
+10
+ENTER
+1
+NEWMAT
+1
++
+STO "BMV"             ; b = ones
+RCL "BMA"
+/                     ; x = inv(A) b
+STO "BMX"
+RCL "BMV"
+DOT
+STO+ 02
+RCL "BMX"
+UVEC
+FNRM
+STO+ 02
+RCL "BMB"
+RNRM
+STO+ 02
+RCL "BMB"
+RSUM
+FNRM
+STO+ 02
+CLV "BMA"
+CLV "BMB"
+CLV "BMV"
+CLV "BMX"
+RCL 02
+RTN
+; =====================================================================
+;  Test 7  STATS: 80 points, linear regression
+; =====================================================================
+LBL 17
+SIGMAREG 20
+CLSIGMA
+LINF
+80
+STO 01
+LBL 40
+RCL 01
+SIN
+4
+*
+3
++
+RCL 01
+2
+*
++                     ; y = 2x + 3 + 4 sin x
+RCL 01                ; x
+SIGMA+
+DSE 01
+GTO 40
+CORR
+STO 02
+SLOPE
+STO+ 02
+YINT
+STO+ 02
+MEAN
++
+STO+ 02
+SDEV
++
+STO+ 02
+100
+FCSTY
+STO+ 02
+SUM
++
+STO+ 02
+RCL 02
+RTN
+; =====================================================================
+;  Test 8  SOLVE: three equations with the built-in solver
+; =====================================================================
+LBL 18
+PGMSLV "BFN"
+7
+STO 19                ; x^3 - 2x - 5 = 0
+2
+STO "BX"
+3
+SOLVE "BX"
+STO 02
+8
+STO 19                ; cos x = x
+0
+STO "BX"
+1
+SOLVE "BX"
+STO+ 02
+9
+STO 19                ; x^x = 10
+2
+STO "BX"
+3
+SOLVE "BX"
+STO+ 02
+CLV "BX"
+RCL 02
+RTN
+; =====================================================================
+;  Test 9  INTEGRATE: two integrals with the built-in integrator
+; =====================================================================
+LBL 19
+PGMINT "BFN"
+1E-9
+STO "ACC"
+0
+STO "LLIM"
+1
+STO "ULIM"
+29
+STO 19                ; exp(-x^2) on 0..1
+INTEG "BX"
+STO 02
+50
+STO 19                ; 4/(1+x^2) on 0..1 = pi
+INTEG "BX"
+STO+ 02
+CLV "ACC"
+CLV "LLIM"
+CLV "ULIM"
+CLV "BX"
+RCL 02
+RTN
+; =====================================================================
+;  Test 10  ALPHA / BASE / DATE / FUNC
+; =====================================================================
+LBL 20
+0
+STO 02                ; hash 1
+STO 03                ; hash 2
+STO 04                ; misc
+6
+STO 01
+LBL 41
+"FREE42 BENCHMAR"
+├"K ON THE DM42"
+ALENG
+STO+ 04
+66
+POSA                  ; position of "B"
+STO+ 04
+RCL 01
+AROT
+LBL 42
+ATOX
+X=0?
+GTO 43
+ENTER
+RCL 02
+31
+*
++
+1000000007
+MOD
+STO 02
+X<>Y
+RCL 03
+5
+ROTXY
+XOR
+STO 03
+GTO 42
+LBL 43
+DSE 01
+GTO 41
+RCL 03
+4095
+AND
+RCL 02
+255
+OR
+BASE+
+NOT
+STO+ 04
+DMY
+1.012000
+6.122026
+DDAYS
+STO+ 04
+6.122026
+DOW
+STO+ 04
+29.022024
+1000
+DATE+
+STO+ 04
+1
+STO 05
+LBL 44
+RCL 05
+XEQ 47
+STO+ 04
+1
+STO+ 05
+RCL 05
+13
+X>Y?
+GTO 44
+RCL 02
+RCL+ 03
+RCL+ 04
+RTN
+LBL 47                ; FUNC with a local variable: x -> x^2 + 1/x
+FUNC 11
+LSTO "Q"
+X^2
+RCL "Q"
+1/X
++
+RTN
+; =====================================================================
+;  Function for SOLVE / INTEG (selected by R19)
+; =====================================================================
+LBL "BFN"
+MVAR "BX"
+GTO IND 19
+LBL 07                ; x^3 - 2x - 5
+RCL "BX"
+3
+Y^X
+RCL "BX"
+2
+*
+-
+5
+-
+RTN
+LBL 08                ; cos x - x
+RCL "BX"
+COS
+RCL "BX"
+-
+RTN
+LBL 09                ; x^x - 10
+RCL "BX"
+ENTER
+Y^X
+10
+-
+RTN
+LBL 29                ; exp(-x^2)
+RCL "BX"
+X^2
++/-
+E^X
+RTN
+LBL 50                ; 4/(1+x^2)
+4
+RCL "BX"
+X^2
+1
++
+/
+RTN
+; =====================================================================
+;  Result screen
+; =====================================================================
+LBL 61                ; frame
+-1
+ENTER
+1
+PIXEL
+-240
+ENTER
+1
+PIXEL
+1
+ENTER
+-1
+PIXEL
+1
+ENTER
+-400
+PIXEL
+RTN
+LBL 62                ; header
+RCL 87
+X=0?
+RTN
+CLLCD
+XEQ 61
+4
+STO 90
+104
+STO 91
+"FREE42 "
+├"BENCHMARK"
+XEQ 95
+-21
+ENTER
+1
+PIXEL
+24
+STO 90
+6
+STO 91
+"TEST"
+XEQ 94
+76
+STO 91
+"TIME MS"
+XEQ 94
+128
+STO 91
+"OK"
+XEQ 94
+148
+STO 91
+"RELATIVE TIME"
+XEQ 94
+-33
+ENTER
+1
+PIXEL
+RTN
+LBL 63                ; result row for test k (in X)
+STO 98
+RCL 87
+X=0?
+RTN
+RCL 98
+16
+*
+21
++
+STO 90                ; row = 16k + 21
+6
+STO 91
+RCL 98
+50
++
+XEQ IND ST X          ; name
+XEQ 94
+76
+STO 91
+CLA
+RCL 98
+50
++
+RCL IND ST X
+XEQ 65                ; time
+XEQ 94
+130
+STO 91
+RCL 98
+70
++
+RCL IND ST X
+X!=0?
+"*"                   ; tick
+X=0?
+"!"                   ; cross
+XEQ 94
+RTN
+LBL 64                ; bars, total and footer
+RCL 87
+X=0?
+RTN
+0
+STO 81
+1.01
+STO 82
+LBL 69                ; slowest test
+RCL 82
+IP
+50
++
+RCL IND ST X
+RCL 81
+X<Y?
+X<>Y
+STO 81
+ISG 82
+GTO 69
+1.01
+STO 82
+LBL 70
+RCL 82
+IP
+50
++
+RCL IND ST X
+RCL 81
+/
+242
+*
+IP
+1
++
+STO 84                ; bar width
+RCL 82
+IP
+16
+*
+21
++
+STO 85                ; row
+148
+STO 86                ; col
+XEQ 90
+ISG 82
+GTO 70
+-190
+ENTER
+1
+PIXEL
+196
+STO 90
+-1
+STO 91                ; centred
+"TOTAL "
+RCL 49
+XEQ 65
+├" MS"
+XEQ 95
+-214
+ENTER
+1
+PIXEL
+222
+STO 90
+6
+STO 91
+"PASS "
+XEQ c
+├"/10"
+XEQ 94
+172
+STO 91
+"V1.0.0"
+XEQ 94
+316
+STO 91
+"PRESS A KEY"
+XEQ 94
+RTN
+LBL 90                ; bar: width R84 at row R85, col R86
+LBL 98
+RCL 84
+40
+X>Y?
+GTO 99
+XEQ b
+RCL 85
+RCL 86
+AGRAPH
+40
+STO+ 86
+STO- 84
+GTO 98
+LBL 99
+RCL 84
+X=0?
+RTN
+XEQ b
+40
+RCL- 84
+STO 84
+LBL a
+ATOX
+DSE 84
+GTO a
+RCL 85
+RCL 86
+AGRAPH
+RTN
+LBL b                 ; 40 bar columns ('>' = 0x3E)
+">>>>>>>>>>>>>>>"
+├">>>>>>>>>>>>>>"
+├">>>>>>>>>>>"
+RTN
+LBL c                 ; append pass count
+RCL 48
+10
+X=Y?
+├"10"
+X=Y?
+RTN
+RCL 48
+48
++
+XTOA
+RTN
+LBL 65                ; append X (>=0) to ALPHA with 2 decimals
+100
+*
+0.5
++
+IP
+STO 96
+100
+STO 97
+LBL 66
+RCL 97
+10
+*
+RCL 96
+X<Y?
+GTO 68
+10
+STO* 97
+GTO 66
+LBL 68
+RCL 96
+RCL 97
+/
+IP
+48
++
+XTOA
+48
+-
+RCL* 97
+STO- 96
+RCL 97
+100
+X=Y?
+├"."
+RCL 97
+1
+X=Y?
+RTN
+10
+STO/ 97
+GTO 68
+LBL B                 ; "BRES" = [ms, pass] per test; text mode: print
+10
+ENTER
+2
+NEWMAT
+STO "BRES"
+INDEX "BRES"
+1.01
+STO 82
+LBL C
+RCL 82
+IP
+STO 98
+50
++
+RCL IND ST X
+STOEL
+J+
+RCL 98
+70
++
+RCL IND ST X
+STOEL
+J+
+RCL 87
+X!=0?
+GTO D
+FC? 21                ; printing enabled?
+GTO D
+RCL 98
+50
++
+XEQ IND ST X          ; name
+├" "
+RCL 98
+50
++
+RCL IND ST X
+XEQ 65
+├" MS"
+RCL 98
+70
++
+RCL IND ST X
+X!=0?
+├" OK"
+X=0?
+├" FAIL"
+PRA
+LBL D
+ISG 82
+GTO C
+RTN
+; ---------------- test names ----------------
+LBL 51
+"SPIRO"
+RTN
+LBL 52
+"3D SURFACE"
+RTN
+LBL 53
+"8 QUEENS"
+RTN
+LBL 54
+"REAL MATH"
+RTN
+LBL 55
+"COMPLEX"
+RTN
+LBL 56
+"MATRIX"
+RTN
+LBL 57
+"STATISTICS"
+RTN
+LBL 58
+"SOLVER"
+RTN
+LBL 59
+"INTEGRATOR"
+RTN
+LBL 60
+"ALPHA/BASE"
+RTN
+; ---------------- reference values: Y=tolerance X=expected ----------------
+LBL 71
+1E-20
+112.5000000000000000000000000000062
+RTN
+LBL 72
+0
+1526
+RTN
+LBL 73
+0
+87684136275
+RTN
+LBL 74
+1E-20
+2930.318950414026946904157231023997
+RTN
+LBL 75
+1E-20
+1.699999999999999999999999999999993
+RTN
+LBL 76
+1E-20
+10.29687491536113002966555795206315
+RTN
+LBL 77
+1E-20
+10365.23710168050652909808628744239
+RTN
+LBL 78
+1E-12
+5.339820760346256489430639550631023
+RTN
+LBL 79
+1E-7
+3.888416786402212672602009014166158
+RTN
+LBL 80
+1E-20
+11573356874.21523667821067821067821
+RTN
+; ---------------- pass check: X=expected Y=tol -> 1/0 ----------------
+LBL 81
+STO 01
+RDN
+STO 02
+RCL 44
+RCL- 01
+ABS
+RCL 01
+ABS
+RCL* 02
+X<Y?
+GTO 82
+1
+RTN
+LBL 82
+0
+RTN
+; =====================================================================
+;  Text drawing (5x7 font in R132..R190, built by the font loader)
+;  R90 = row, R91 = column.  XEQ 94 small, XEQ 95 double size.
+; =====================================================================
+LBL 04                ; font loader: Y=char code X=glyph
+X<>Y
+100
++
+X<>Y
+STO IND ST Y
+RTN
+LBL 94                ; draw ALPHA, small
+XEQ 96
+LBL 97
+RCL IND 95
+XEQ 92
+ISG 95
+GTO 97
+RTN
+LBL 96                ; ALPHA -> codes in R340..; R95 = loop pointer
+339
+STO 95
+LBL d
+ATOX
+X=0?
+GTO e
+1
+STO+ 95
+RDN
+STO IND 95
+GTO d
+LBL e
+RCL 95
+1000
+/
+340
++
+STO 95
+RTN
+LBL 92                ; one character
+32
+X=Y?
+GTO 93
+RDN
+100
++
+RCL IND ST X
+STO 92
+CLA
+5
+STO 93
+LBL 91
+RCL 92
+256
+MOD
+XTOA
+RCL 92
+256
+/
+IP
+STO 92
+DSE 93
+GTO 91
+RCL 90
+RCL 91
+AGRAPH
+LBL 93
+6
+STO+ 91
+RTN
+LBL 95                ; draw ALPHA, double size (R91 < 0: centred)
+XEQ 96
+RCL 91
+X>=0?
+GTO F
+RCL 95
+FP
+1000
+*
+339
+-
+6
+*
+200
+X<>Y
+-
+STO 91
+LBL F
+LBL 89
+RCL IND 95
+XEQ 88
+ISG 95
+GTO 89
+RTN
+LBL 88
+32
+X=Y?
+GTO 87
+RDN
+100
++
+RCL IND ST X
+STO 92
+0
+STO 94
+XEQ 86
+RCL 90
+RCL 91
+AGRAPH
+1
+STO 94
+XEQ 86
+RCL 90
+8
++
+RCL 91
+AGRAPH
+LBL 87
+12
+STO+ 91
+RTN
+LBL 86                ; doubled columns of glyph R92, half R94
+CLA
+RCL 92
+STO 89
+5
+STO 93
+LBL 85
+RCL 89
+256
+MOD
+RCL 94
+X=0?
+GTO 84
+RDN
+16
+/
+IP
+GTO 83
+LBL 84
+RDN
+16
+MOD
+LBL 83
+110
++
+RCL IND ST X
+XTOA
+XTOA
+RCL 89
+256
+/
+IP
+STO 89
+DSE 93
+GTO 85
+RTN
+END
