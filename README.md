@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.1.4**
+**Version 1.1.5**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
@@ -28,10 +28,9 @@ Times on other calculators and PCs will differ.
 | DM42, battery | 21,203.33 ms | 10/10 | 1.1.3 |
 | DM42, USB power | 9,325.67 ms | 10/10 | 1.1.3 |
 | Plus42 on Windows 11 | 208.52 ms | 10/10 | 1.1.3 |
-| [Web42](https://rudibr.github.io/DM42EncoderDecoder/calc.html) on Windows 11 | 41.48 ms | 6/10 | 1.1.3 |
+| [Web42](https://rudibr.github.io/DM42EncoderDecoder/calc.html) on Windows 11 | 211.53 ms | 10/10 | 1.1.3 |
 
-On this PC, Web42 fails SPIRO, REAL MATH, COMPLEX and MATRIX, and runs those tests far faster than Plus42.
-The same Web42 passes 10/10 in Chrome on Linux at roughly Plus42 speed, so this result is still being checked.
+All four pass 10/10. Web42 in the browser runs BENCH about as fast as the native Plus42 app on the same PC.
 
 ## Files
 
@@ -116,6 +115,7 @@ BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
 ## Version history
 
+- **1.1.5** (2026-12-06): new Web42 measurement, now 10/10 at about native Plus42 speed. The program itself changes only in its version number.
 - **1.1.4** (2026-12-06): new measured results, all made with v1.1.3. The program itself changes only in its version number.
 - **1.1.3** (2026-12-06): the web calculator is now called by its name, Web42, in the README and the results table. The program itself changes only in its version number.
 - **1.1.2** (2026-12-06): measured results from the author's DM42 and Windows PC added to the README. The program itself changes only in its version number.
