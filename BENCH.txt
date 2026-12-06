@@ -1,7 +1,8 @@
 ; =====================================================================
-;  BENCH v1.0.0 - Free42 / DM42 benchmark & graphics showcase
+;  BENCH v1.1.0 - Free42 / DM42 benchmark & graphics showcase
 ;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
-;  text-only results on smaller displays (Free42, small Plus42).
+;  Plus42: the display is set to 30x67 for the run and restored after.
+;  Text-only results on smaller displays (Free42).
 ;  10 tests timed in ms (repeated until >= 0.5 s for resolution),
 ;  each checked against a reference value.
 ;  Restores your registers, SIZE, Sigma-register, angle & date mode.
@@ -249,7 +250,33 @@ GTO I
 RCL "ResY"
 X<>Y
 GTO H
-LBL I                 ; Free42 / Plus42: display size
+LBL I                 ; not a DM42
+0
+STO 14                ; R14 = 1: Plus42 display was resized
+SF 25
+GETDS                 ; Plus42 only: Y=rows X=columns
+FC?C 25
+GTO 46                 ; Free42: keep the display as it is
+STO 13
+X<>Y
+STO 12                ; saved size, restored at the end
+1
+STO 14
+30
+ENTER
+67
+SETDS                 ; Plus42: 30 x 67 characters = 401 x 240 pixels
+5
+STO 15
+LBL 45                 ; give the window a moment to resize
+WIDTH
+400
+X<=Y?
+GTO 46
+PSE
+DSE 15
+GTO 45
+LBL 46
 HEIGHT
 WIDTH
 LBL H
@@ -284,7 +311,7 @@ XEQ 95
 STO 90
 161
 STO 91
-"VERSION 1.0.0"
+"VERSION 1.1.0"
 XEQ 94
 LBL A
 TONE 9
@@ -377,6 +404,13 @@ STO "GrMod"
 RCL 83
 X=0?
 CLV "GrMod"           ; not a DM42: remove the variable we made
+RCL 14
+X=0?
+GTO 48
+RCL 12
+RCL 13
+SETDS                 ; Plus42: original display size back
+LBL 48
 GTO G
 LBL 03                ; seconds since R42 (TIME has 0.01 s resolution)
 TIME
@@ -1278,7 +1312,7 @@ XEQ c
 XEQ 94
 172
 STO 91
-"V1.0.0"
+"V1.1.0"
 XEQ 94
 316
 STO 91

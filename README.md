@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
@@ -16,8 +16,8 @@ and shows everything on the DM42's full 400 × 240 pixel graphics screen.
 
 | File | |
 |---|---|
-| `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors or warnings. |
-| `BENCH.raw` | The encoded program (4603 bytes), ready to copy to the DM42. |
+| `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
+| `BENCH.raw` | The encoded program (4664 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -29,17 +29,18 @@ and shows everything on the DM42's full 400 × 240 pixel graphics screen.
 4. Press any key. The calculator goes back to the normal display, with `T=… MS n/10` in ALPHA and the total time in milliseconds in X.
    The per-test results are left in the 10 × 2 matrix `"BRES"`, with milliseconds in column 1 and pass = 1 / fail = 0 in column 2.
 
-### Small displays (Free42, Plus42 on a PC)
+### DM42, Plus42 and Free42
 
-BENCH checks the screen size before drawing anything.
-On a DM42 it reads the resolution from `"ResX"`/`"ResY"` after `STO "GrMod"`; anywhere else it uses `WIDTH`/`HEIGHT`.
+BENCH checks which calculator it is running on before it draws anything:
 
-- **400 × 240 or larger:** the full graphics screens. This covers the DM42, and Plus42 with its display set to 67 × 30 characters or more.
-- **Smaller, such as Free42's 131 × 16:** text mode. The same ten tests run and are timed in the same way, but there is no title screen,
+- **DM42:** `STO "GrMod"` switches to 400 × 240, and BENCH confirms the resolution from `"ResX"`/`"ResY"`.
+- **Plus42:** BENCH reads the display size with `GETDS` and uses `SETDS` to set it to 30 × 67 characters (401 × 240 pixels).
+  It then shows the same screens as on the DM42, and puts your display size back when you press a key at the end.
+- **Free42 on a PC (131 × 16, and no `GETDS`):** text mode. The same ten tests run and are timed in the same way, but there is no title screen,
   pictures or results table, and the program doesn't wait for a key at the end. The result is in ALPHA, X and `"BRES"`.
   If printing is on (`PRON`), each test's line is also printed, for example `8 QUEENS 8.62 MS OK`.
 
-On a calculator that isn't a DM42, BENCH removes the `GrMod` variable it creates, unless one was already there.
+On a calculator that isn't a DM42, BENCH also removes the `GrMod` variable it creates, unless one was already there.
 
 The program also has a global label `BFN`. This is the function that SOLVE and INTEG call, and it isn't meant to be run by hand.
 
@@ -88,10 +89,11 @@ Changing a test changes its checksum, so update its reference value (labels 71�
 
 ## Requirements
 
-For the graphics: a SwissMicros DM42 with firmware that has `GrMod`, or Plus42 with a display of at least 400 × 240 pixels.
+For the graphics: a SwissMicros DM42 with firmware that has `GrMod`, or Plus42.
 Text mode runs on Free42 3.0.11 or later, which is the first version with `WIDTH` and `HEIGHT`, and on any Plus42.
 BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
 ## Version history
 
+- **1.1.0** (2026-12-06): Plus42 now shows the same graphics screens as the DM42. BENCH sets its display to 30 × 67 with `SETDS` for the run and restores the size at the end.
 - **1.0.0** (2026-12-06): first release.
