@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.1.1**
+**Version 1.1.2**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
@@ -15,6 +15,24 @@ and shows everything on the DM42's full 400 × 240 pixel graphics screen.
 | ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results](img/results.png) |
 
 *(Screenshots from Plus42 in DM42 mode in a browser. The times are that PC's, not a DM42's.)*
+
+## Measured results
+
+![Measured BENCH results](img/measured-results.png)
+
+These are the author's own measurements, made on **his own DM42 and his own Windows 11 PC (a Lenovo X1)**.
+Times on other calculators and PCs will differ.
+
+| Where | Total | Pass | BENCH version |
+|---|---:|:---:|:---:|
+| DM42, battery | 21,063.33 ms | 10/10 | 1.0.0 |
+| DM42, USB power | 9,342.00 ms | 10/10 | 1.0.0 |
+| Plus42 on Windows 11 | 215.82 ms | 10/10 | 1.0.0 |
+| DM42EncoderDecoder web calculator on Windows 11 | 63.42 ms | 6/10 | 1.1.0 |
+
+The ten tests and their reference values are the same in 1.0.0 and 1.1.0, so these times can be compared.
+The web calculator fails SPIRO, REAL MATH, COMPLEX and MATRIX, and runs those math tests 70–290× faster than Plus42 on the same PC.
+This suggests it isn't using the 34-digit decimal arithmetic of Plus42 and the DM42.
 
 ## Files
 
@@ -77,8 +95,8 @@ The title uses the same font at double size.
 ## Running time
 
 The goal is well under a minute on a DM42 running on batteries.
-This is an estimate from the emulator, scaled using published DM42 timings for the 8 Queens benchmark: about 45 s on batteries,
-with the tests themselves about 40 s of that, and roughly half on USB power. It hasn't been timed on a real DM42 yet.
+On the author's DM42 the tests take about 21 s on batteries and about 9 s on USB power (see [Measured results](#measured-results)).
+The whole run, including the pictures and the results screen, stays well under a minute.
 If the 3D or Spiro screens draw slower than expected, lower the point count `1100` in test 1 or the line count `0.02` (21 lines) in test 2.
 Changing a test changes its checksum, so update its reference value (labels 71–80) to match.
 
@@ -99,6 +117,7 @@ BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
 ## Version history
 
+- **1.1.2** (2026-12-06): measured results from the author's DM42 and Windows PC added to the README. The program itself changes only in its version number.
 - **1.1.1** (2026-12-06): an animated GIF of a run added to the README. The program itself changes only in its version number.
 - **1.1.0** (2026-12-06): Plus42 now shows the same graphics screens as the DM42. BENCH sets its display to 30 × 67 with `SETDS` for the run and restores the size at the end.
 - **1.0.0** (2026-12-06): first release.
