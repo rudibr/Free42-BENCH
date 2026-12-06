@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.1.7**
+**Version 1.1.8**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
@@ -115,8 +115,71 @@ For the graphics: a SwissMicros DM42 with firmware that has `GrMod`, or Plus42.
 Text mode runs on Free42 3.0.11 or later, which is the first version with `WIDTH` and `HEIGHT`, and on any Plus42.
 BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
+## How BENCH was made, and credits
+
+BENCH was written with the help of Claude (Anthropic), in one session with the author.
+All of the program code was written for BENCH and tested in Plus42 before it ran on the author's DM42.
+No program code was copied from elsewhere. Some tests, though, are well-known ideas, and the pixel font is based on an existing font.
+
+**Classic ideas, written for BENCH:**
+
+- **8 QUEENS** is the classic calculator benchmark that the HP Museum forum ([hpmuseum.org](https://www.hpmuseum.org/forum/)) uses to compare calculators.
+  BENCH's routine follows the standard backtracking algorithm, so it is likely to look much like the versions published for the HP-41 and HP-42S.
+  Its result, 876 queen placements tried before the first solution, is the known benchmark answer and is how the routine was checked.
+- **REAL MATH** is based on the **Savage benchmark**, an old floating-point accuracy test that applies functions and their inverses over and over.
+  BENCH extends the chain to many more functions.
+- **SOLVER** and **INTEGRATOR** use textbook examples: x³ − 2x − 5 = 0 (Newton's classic example), cos x = x,
+  the integral of e^(−x²), and the integral of 4/(1+x²) from 0 to 1, which is π.
+- **3D SURFACE** removes hidden lines with the classic *floating horizon* method.
+- **SPIRO** draws a standard hypotrochoid (the spirograph curve), here by repeated complex-number rotation.
+
+**Made for BENCH:** the program structure, the millisecond timing loop, the checksums and reference checks,
+saving and restoring the calculator's settings, the screen detection (DM42, Plus42, Free42), the text drawing (including the double-size font)
+and the results screen.
+
+**The 5 × 7 pixel font** is based on `glcdfont.c` from the [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library).
+29 of BENCH's 41 characters are identical to it. Most of the others are slightly different versions of the same letters, in the style of the classic
+HD44780 LCD font, and the ✓ and ✗ symbols were drawn for BENCH. The Adafruit GFX Library is under this licence:
+
+```
+Software License Agreement (BSD License)
+
+Copyright (c) 2012 Adafruit Industries.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+- Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+```
+
+**Looked up online, but not used as program code:** the listing format of [DM42EncoderDecoder](https://github.com/rudibr/DM42EncoderDecoder);
+published DM42 timings from the HP Museum forum (only to estimate the running time before BENCH had been run on a DM42);
+the [Free42 version history](https://thomasokken.com/free42/history.html), for when `WIDTH` and `HEIGHT` were added;
+and the [DM42 user manual](https://technical.swissmicros.com/dm42/doc/dm42_user_manual), for `GrMod`, `ResX` and `ResY`.
+
+**Thanks to:** Thomas Okken for [Free42](https://thomasokken.com/free42/) and [Plus42](https://thomasokken.com/plus42/),
+which BENCH was tested in, and SwissMicros for the DM42.
+
 ## Version history
 
+- **1.1.8** (2026-12-06): a "How BENCH was made, and credits" section in the README, including the Adafruit GFX Library licence for the font.
+  The listing's font section names the font's source. The program itself is otherwise unchanged.
 - **1.1.7** (2026-12-06): Plus42 on an iPhone 18 Pro added to the measured results. The program itself changes only in its version number.
 - **1.1.6** (2026-12-06): measured results ordered from slowest to fastest (Web42 before Plus42). The program itself changes only in its version number.
 - **1.1.5** (2026-12-06): new Web42 measurement, now 10/10 at about native Plus42 speed. The program itself changes only in its version number.

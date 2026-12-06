@@ -1,5 +1,5 @@
 ; =====================================================================
-;  BENCH v1.1.7 - Free42 / DM42 benchmark & graphics showcase
+;  BENCH v1.1.8 - Free42 / DM42 benchmark & graphics showcase
 ;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
 ;  Plus42: the display is set to 30x67 for the run and restored after.
 ;  Text-only results on smaller displays (Free42).
@@ -47,6 +47,8 @@ CF 35
 RAD
 CLA
 ; font: char code, 5 column bytes packed base 256
+; Most glyphs are from glcdfont.c in the Adafruit GFX Library,
+; Copyright (c) 2012 Adafruit Industries, BSD licence (see README.md).
 48
 267450405182
 XEQ 04
@@ -311,7 +313,7 @@ XEQ 95
 STO 90
 161
 STO 91
-"VERSION 1.1.7"
+"VERSION 1.1.8"
 XEQ 94
 LBL A
 TONE 9
@@ -1312,7 +1314,7 @@ XEQ c
 XEQ 94
 172
 STO 91
-"V1.1.7"
+"V1.1.8"
 XEQ 94
 316
 STO 91
