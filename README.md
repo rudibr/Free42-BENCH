@@ -1,10 +1,14 @@
 # Free42-BENCH
 
-**Version 1.1.0**
+**Version 1.1.1**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
 and shows everything on the DM42's full 400 × 240 pixel graphics screen.
+
+![BENCH running](img/bench-run.gif)
+
+*BENCH running in Plus42 in DM42 mode, with the drawing slowed to about DM42 speed.*
 
 | Spiro | 3D surface | Results |
 |---|---|---|
@@ -95,5 +99,6 @@ BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
 ## Version history
 
+- **1.1.1** (2026-12-06): an animated GIF of a run added to the README. The program itself changes only in its version number.
 - **1.1.0** (2026-12-06): Plus42 now shows the same graphics screens as the DM42. BENCH sets its display to 30 × 67 with `SETDS` for the run and restores the size at the end.
 - **1.0.0** (2026-12-06): first release.
