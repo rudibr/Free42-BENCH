@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.1.6**
+**Version 1.1.7**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It times ten tests, in milliseconds, that cover most of the calculator's function groups, checks each result against a reference value,
@@ -20,7 +20,7 @@ and shows everything on the DM42's full 400 × 240 pixel graphics screen.
 
 ![Measured BENCH results](img/measured-results.png)
 
-These are the author's own measurements, made on **his own DM42 and his own Windows 11 PC (a Lenovo X1)**.
+These are the author's own measurements, made on **his own DM42, his own Windows 11 PC (a Lenovo X1) and his own iPhone 18 Pro**.
 Times on other calculators and PCs will differ.
 
 | Where | Total | Pass | BENCH version |
@@ -29,8 +29,10 @@ Times on other calculators and PCs will differ.
 | DM42, USB power | 9,325.67 ms | 10/10 | 1.1.3 |
 | [Web42](https://rudibr.github.io/DM42EncoderDecoder/calc.html) on Windows 11 | 211.53 ms | 10/10 | 1.1.3 |
 | Plus42 on Windows 11 | 208.52 ms | 10/10 | 1.1.3 |
+| Plus42 on iPhone 18 Pro | 31.02 ms | 10/10 | 1.1.6 |
 
-All four pass 10/10. Web42 in the browser runs BENCH about as fast as the native Plus42 app on the same PC.
+All five pass 10/10. Web42 in the browser runs BENCH about as fast as the native Plus42 app on the same PC. Plus42 on the iPhone is the fastest, about 680× a DM42 on batteries.
+Versions 1.1.3 to 1.1.7 have the same tests and reference values, so the times can be compared.
 
 ## Files
 
@@ -115,6 +117,7 @@ BENCH also uses Free42's `L4STK`, `FUNC`, `LSTO` and date functions.
 
 ## Version history
 
+- **1.1.7** (2026-12-06): Plus42 on an iPhone 18 Pro added to the measured results. The program itself changes only in its version number.
 - **1.1.6** (2026-12-06): measured results ordered from slowest to fastest (Web42 before Plus42). The program itself changes only in its version number.
 - **1.1.5** (2026-12-06): new Web42 measurement, now 10/10 at about native Plus42 speed. The program itself changes only in its version number.
 - **1.1.4** (2026-12-06): new measured results, all made with v1.1.3. The program itself changes only in its version number.
