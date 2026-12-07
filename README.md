@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.2.1**
+**Version 1.2.2**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It runs ten tests that cover most of the calculator's function groups, checks each result against a reference value,
@@ -15,7 +15,7 @@ A run takes about 2 minutes on a DM42 on batteries.
 
 | Spiro | 3D surface | Results |
 |---|---|---|
-| ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results](img/results.png) |
+| ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results, log scale (F1)](img/results.png) |
 
 *(Screenshots from Plus42 in DM42 mode in a browser. The times are that PC's, not a DM42's.)*
 
@@ -45,7 +45,7 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | File | |
 |---|---|
 | `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
-| `BENCH.raw` | The encoded program (5600 bytes), ready to copy to the DM42. |
+| `BENCH.raw` | The encoded program (6196 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -54,7 +54,8 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 2. `XEQ "BENCH"`.
 3. The program draws the Spiro and 3D screens, then fills in the results table one test at a time.
    When the table is done, it shows the scores, plays a short tune and waits for a key.
-4. Press any key. The calculator goes back to the normal display, with `SCORE … (n/10)` in ALPHA, where n is the number of tests passed, and the score in X.
+   Press **F1** to show the bars on a logarithmic scale and **F2** to go back to the linear scale, as often as you like.
+4. Press any other key (for example EXIT) to finish. The calculator goes back to the normal display, with `SCORE … (n/10)` in ALPHA, where n is the number of tests passed, and the score in X.
    The per-test results are left in the 10 × 4 matrix `"BRES"`: iterations, milliseconds per iteration, the test's own score, and pass = 1 / fail = 0.
 
 ### Reading the results screen
@@ -64,7 +65,8 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | ITER | How many iterations of the test ran. |
 | MS/ITER | Milliseconds per iteration: the test's total time divided by ITER. **This is not the total time.** |
 | OK | ✓ if the result matched the reference value, ✗ if not. |
-| TIME VS DM42 BATT | Two bars. The **grey dotted** bar on top is the reference time of a DM42 on batteries, always 180 pixels long. The **black** bar below is this run's time per iteration on the same scale. A shorter black bar means faster: on a DM42 on USB it is about half the grey bar, on a PC only a sliver. A test slower than the reference sticks out past the grey bar. |
+| TIME VS DM42 BATT | **Linear scale (F2, the default).** Two bars. The **grey dotted** bar on top is the reference time of a DM42 on batteries, always 180 pixels long. The **black** bar below is this run's time per iteration on the same scale. A shorter black bar means faster: on a DM42 on USB it is about half the grey bar, on a PC only a sliver. A test slower than the reference sticks out past the grey bar. Best for comparing calculators. |
+| 1 … 1M | **Logarithmic scale (F1).** The bars now show speed: a longer black bar means faster. Each step of 10× takes 31 pixels, from 0.1× at the left edge to 1,000,000× at the right, with dotted lines at 1×, 10×, 100× … The grey bar ends at 1× (a DM42 on batteries). Best for fast devices, where you can read the speed of each test straight off the scale. |
 
 The eight calculation tests come first, then a line, then the two graphics tests.
 Below the table: the **SCORE** for all ten tests, the **CALCULATION** and **GRAPHICS** scores, and the **RUN** time, which is the real time all the tests took.
@@ -213,6 +215,7 @@ which BENCH was tested in, SwissMicros for the DM42, and [folkdeath95](https://f
 
 ## Version history
 
+- **1.2.2** (2026-12-07): on the results screen, F1 shows the bars on a logarithmic scale (with labels 1 … 1M and dotted gridlines) and F2 on the linear scale; any other key finishes.
 - **1.2.1** (2026-12-07): two bars per test: a grey dotted bar for the reference DM42 on batteries above a black bar for this run, on the same time scale.
   After the first block, faster devices add single iterations instead of whole blocks, so a DM42 on USB no longer takes longer than on batteries.
   The score reference is now the author's DM42 on batteries measured with v1.2.0.
