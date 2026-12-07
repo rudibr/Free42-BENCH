@@ -1,5 +1,5 @@
 ; =====================================================================
-;  BENCH v1.2.3 - Free42 / DM42 benchmark & graphics showcase
+;  BENCH v1.2.4 - Free42 / DM42 benchmark & graphics showcase
 ;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
 ;  Plus42: the display is set to 30x67 for the run and restored after.
 ;  Text-only results on smaller displays (Free42).
@@ -16,6 +16,35 @@ XEQ 01                ; run in a subroutine (local 4-level stack)
 RTN
 LBL 01
 L4STK
+SF 25
+RCL "BREGS"           ; left over from an interrupted run?
+FS?C 25
+STO "REGS"            ; then put the user's registers back first
+1
+ENTER
+NEWMAT
+STO "BF"              ; shrink an old font matrix to 1x1
+SF 25
+CLV "BMA"
+SF 25
+CLV "BMB"
+SF 25
+CLV "BMV"
+SF 25
+CLV "BMX"
+SF 25
+CLV "BU"
+SF 25
+CLV "BV"
+SF 25
+CLV "BW1"
+SF 25
+CLV "BW2"
+SF 25
+CLV "BC"
+SF 25
+CLV "BX"
+CF 25                 ; (variables an interrupted run may have left)
 RCL "REGS"            ; save registers + SIZE
 STO "BREGS"
 SIZE 650
@@ -446,7 +475,7 @@ STO 94
 STO 90
 -1
 STO 91
-"VERSION 1.2.3"
+"VERSION 1.2.4"
 XEQ 94
 LBL A
 TONE 9
@@ -609,6 +638,7 @@ SF 34
 RCL 39
 X!=0?
 SF 35
+INDEX "BRES"          ; release "BF", so it can be deleted
 SF 25
 CLV "BF"              ; the font matrix
 CF 25
@@ -1336,7 +1366,7 @@ STO 94
 XEQ 94                ; bold title
 0
 STO 94
-" V1.2.3"
+" V1.2.4"
 XEQ 94
 -17
 ENTER

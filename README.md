@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.2.3**
+**Version 1.2.4**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It runs ten tests that cover most of the calculator's function groups, checks each result against a reference value,
@@ -45,7 +45,7 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | File | |
 |---|---|
 | `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
-| `BENCH.raw` | The encoded program (6680 bytes), ready to copy to the DM42. |
+| `BENCH.raw` | The encoded program (6780 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -144,8 +144,10 @@ Changing a test changes its checksum, so update its reference value there to mat
 - It restores the Σ-register pointer, the angle mode (DEG/RAD/GRAD), the date format (MDY/DMY/YMD) and flags 34/35.
 - It runs with a local 4-level stack (`L4STK`), so it works in NSTK mode too. The stack contents aren't kept.
 - It sets the curve-fit model to LINF.
-- If you stop it partway (EXIT or R/S), nothing is restored and `BREGS` is left behind:
-  `RCL "BREGS"` `STO "REGS"` gets your registers back, and `0` `STO "GrMod"` gets the normal display back.
+- If you stop it partway (EXIT or R/S), nothing is restored at that moment, and the display stays in graphics mode
+  (`0` `STO "GrMod"` brings the normal display back). **The next run of BENCH tidies up automatically:** it first puts your registers back
+  from `BREGS` and deletes the variables the interrupted run left behind, so you don't lose anything and memory isn't wasted.
+  To restore by hand instead: `RCL "BREGS"` `STO "REGS"`.
 
 ## Requirements
 
@@ -216,6 +218,8 @@ which BENCH was tested in, SwissMicros for the DM42, and [folkdeath95](https://f
 
 ## Version history
 
+- **1.2.4** (2026-12-07): fixes "Insufficient Memory" on a second run on the DM42. The font matrix `"BF"` is released before it is deleted at the end,
+  and every run starts by shrinking any old `"BF"`, deleting variables an interrupted run left behind, and restoring the registers from an old `BREGS`.
 - **1.2.3** (2026-12-07): larger text: an 8 × 11 font (the 5 × 7 font scaled 1.5×) everywhere, with the title and score in bold at the same size.
   The scale keys are now **1** (linear) and **2** (log), because F1 opens the help on a DM42. New layout: the version is in the title line,
   CALCULATION and GRAPHICS are on their own line, and the bars are 144 pixels wide.
