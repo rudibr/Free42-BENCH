@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.2.0**
+**Version 1.2.1**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It runs ten tests that cover most of the calculator's function groups, checks each result against a reference value,
@@ -28,24 +28,24 @@ Times on other calculators and PCs will differ.
 
 | Where | Score | Calculation | Graphics | Pass | Measured with |
 |---|---:|---:|---:|:---:|:---:|
-| DM42, battery | 1,000 | 1,000 | 1,000 | 10/10 | 1.1.3 |
-| DM42, USB power | 2,298 | 2,313 | 2,242 | 10/10 | 1.1.3 |
-| DM42n, battery (by folkdeath95) | 2,447 | 2,461 | 2,391 | 10/10 | 1.1.7 |
-| DM42n, USB power (by folkdeath95) | 7,490 | 7,686 | 6,756 | 10/10 | 1.1.7 |
-| [Web42](https://rudibr.github.io/DM42EncoderDecoder/calc.html) on Windows 11 | 129,327 | 134,900 | 109,247 | 10/10 | 1.1.3 |
-| Plus42 on Windows 11 | 135,685 | 141,713 | 114,030 | 10/10 | 1.1.3 |
-| Plus42 on iPhone 18 Pro | 786,717 | 843,688 | 594,791 | 10/10 | 1.1.6 |
+| DM42, battery (the reference) | 1,000 | 1,000 | 1,000 | 10/10 | 1.2.0 |
+| DM42, USB power | 2,289 | 2,301 | 2,244 | 10/10 | 1.2.0 |
+| DM42n, battery (by folkdeath95) | 2,424 | 2,432 | 2,391 | 10/10 | 1.1.7 |
+| DM42n, USB power (by folkdeath95) | 7,420 | 7,596 | 6,756 | 10/10 | 1.1.7 |
+| [Web42](https://rudibr.github.io/DM42EncoderDecoder/calc.html) on Windows 11 | 128,112 | 133,317 | 109,247 | 10/10 | 1.1.3 |
+| Plus42 on Windows 11 | 134,410 | 140,050 | 114,030 | 10/10 | 1.1.3 |
+| Plus42 on iPhone 18 Pro | 779,323 | 833,789 | 594,791 | 10/10 | 1.1.6 |
 
-These were measured with versions 1.1.3 to 1.1.7. One iteration of each test does exactly the same work in those versions as in 1.2.0,
-so the scores above are calculated from the measured milliseconds per iteration and can be compared with 1.2.0 results.
-The DM42 on batteries is the reference, so it scores exactly 1,000.
+These were measured with versions 1.1.3 to 1.2.0. One iteration of each test does exactly the same work in all of them,
+so the scores above are calculated from the measured milliseconds per iteration and can be compared with each other and with 1.2.1.
+The reference (1,000 points) is the author's DM42 on batteries, measured with v1.2.0.
 
 ## Files
 
 | File | |
 |---|---|
 | `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
-| `BENCH.raw` | The encoded program (5495 bytes), ready to copy to the DM42. |
+| `BENCH.raw` | The encoded program (5600 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -64,7 +64,7 @@ The DM42 on batteries is the reference, so it scores exactly 1,000.
 | ITER | How many iterations of the test ran. |
 | MS/ITER | Milliseconds per iteration: the test's total time divided by ITER. **This is not the total time.** |
 | OK | ✓ if the result matched the reference value, ✗ if not. |
-| RELATIVE SPEED | The test's speed compared with a DM42 on batteries, scaled so the fastest test fills the bar. |
+| TIME VS DM42 BATT | Two bars. The **grey dotted** bar on top is the reference time of a DM42 on batteries, always 180 pixels long. The **black** bar below is this run's time per iteration on the same scale. A shorter black bar means faster: on a DM42 on USB it is about half the grey bar, on a PC only a sliver. A test slower than the reference sticks out past the grey bar. |
 
 The eight calculation tests come first, then a line, then the two graphics tests.
 Below the table: the **SCORE** for all ten tests, the **CALCULATION** and **GRAPHICS** scores, and the **RUN** time, which is the real time all the tests took.
@@ -113,14 +113,14 @@ The program also has a global label `BFN`. This is the function that SOLVE and I
   | Iterations per block | 3 | 2 | 4 | 6 | 6 | 11 | 23 | 48 | 16 | 17 |
 
   On a DM42 on batteries one block takes 11–13 s, so a whole run takes about 2 minutes.
-- **At least 10 s per test.** Faster devices repeat the whole block until the test has run for at least 10 s,
-  so every device is measured over a similar time. A DM42 on batteries always runs exactly one block.
+- **At least 10 s per test.** After the block, faster devices add single iterations until the test has run for at least 10 s,
+  so every device is measured over a similar time. A DM42 on batteries runs exactly one block; ITER then shows the block size.
 - **Why 10 s is enough.** `TIME` counts in hundredths of a second, so each reading is off by at most ±0.01 s.
   Over 10–13 s that is under ±0.1%, about ten times smaller than the normal variation between two runs on a DM42 (about 0.5%).
   BENCH uses a single processor core, so it barely heats a PC; Cinebench's 10-minute warm-up isn't needed.
 - **The score.** For each test, the speed is the DM42-on-batteries time per iteration divided by the device's time per iteration.
   The score is 1000 × the geometric mean of those speeds: over all ten tests (SCORE), the eight calculation tests (CALCULATION)
-  or the two graphics tests (GRAPHICS). The reference times are from the author's DM42 on batteries.
+  or the two graphics tests (GRAPHICS). The reference times are from the author's DM42 on batteries, measured with v1.2.0.
   The graphics tests are scored separately because their times also depend on how fast each device updates its screen.
 - **Checks.** Each test's checksum is compared with a reference value, which is exact for the integer tests
   and within a small relative tolerance for the others.
@@ -131,7 +131,7 @@ The title uses the same font at double size.
 ## Running time
 
 About 2 minutes on a DM42 on batteries: the tests take about 2 minutes (estimated from the measured times per iteration), plus a few seconds for the pictures, the results screen and the tune.
-Every other device takes at least 10 s per test, so about 1 minute 45 seconds or more.
+Every faster device takes just over 10 s per test, so about 1 minute 45 seconds.
 The block sizes, reference times and reference checksums are in a table near the start of `BENCH.txt` (registers R581–R640).
 Changing a test changes its checksum, so update its reference value there to match.
 
@@ -213,6 +213,9 @@ which BENCH was tested in, SwissMicros for the DM42, and [folkdeath95](https://f
 
 ## Version history
 
+- **1.2.1** (2026-12-07): two bars per test: a grey dotted bar for the reference DM42 on batteries above a black bar for this run, on the same time scale.
+  After the first block, faster devices add single iterations instead of whole blocks, so a DM42 on USB no longer takes longer than on batteries.
+  The score reference is now the author's DM42 on batteries measured with v1.2.0.
 - **1.2.0** (2026-12-07): fixed work per test, sized to about 2 minutes on a DM42 on batteries; faster devices repeat it until each test has run for at least 10 s.
   Results in milliseconds per iteration (MS/ITER) with an iteration count, a score (DM42 on batteries = 1000) split into CALCULATION and GRAPHICS,
   and the real run time. The result message is now `SCORE … (n/10)`. `"BRES"` has four columns. Suggested by tangent on the SwissMicros forum.

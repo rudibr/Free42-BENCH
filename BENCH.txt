@@ -1,11 +1,11 @@
 ; =====================================================================
-;  BENCH v1.2.0 - Free42 / DM42 benchmark & graphics showcase
+;  BENCH v1.2.1 - Free42 / DM42 benchmark & graphics showcase
 ;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
 ;  Plus42: the display is set to 30x67 for the run and restored after.
 ;  Text-only results on smaller displays (Free42).
 ;  Each test runs a fixed block of iterations (about 2 minutes in total
-;  on a DM42 on batteries). Fast devices repeat the block until the
-;  test has run for at least 10 s. Results are ms per iteration and a
+;  on a DM42 on batteries). Faster devices then add single iterations
+;  until the test has run for at least 10 s. Results are ms per iteration and a
 ;  score: DM42 on batteries = 1000, for CALCULATION and GRAPHICS.
 ;  Each test's result is checked against a reference value.
 ;  Restores your registers, SIZE, Sigma-register, angle & date mode.
@@ -245,7 +245,7 @@ XEQ 04
 3
 XEQ 00
 591
-4390
+4390.0
 XEQ 00
 621
 112.5000000000000000000000000000062
@@ -257,7 +257,7 @@ XEQ 00
 2
 XEQ 00
 592
-6420
+6420.0
 XEQ 00
 622
 1526
@@ -269,7 +269,7 @@ XEQ 00
 4
 XEQ 00
 593
-3080
+3070.0
 XEQ 00
 623
 87684136275
@@ -281,7 +281,7 @@ XEQ 00
 6
 XEQ 00
 594
-2040
+2033.33
 XEQ 00
 624
 2930.318950414026946904157231023997
@@ -293,7 +293,7 @@ XEQ 00
 6
 XEQ 00
 595
-2180
+2178.33
 XEQ 00
 625
 1.699999999999999999999999999999993
@@ -305,7 +305,7 @@ XEQ 00
 11
 XEQ 00
 596
-1010
+994.55
 XEQ 00
 626
 10.29687491536113002966555795206315
@@ -317,7 +317,7 @@ XEQ 00
 23
 XEQ 00
 597
-490
+482.17
 XEQ 00
 627
 10365.23710168050652909808628744239
@@ -329,7 +329,7 @@ XEQ 00
 48
 XEQ 00
 598
-233.33
+229.58
 XEQ 00
 628
 5.339820760346256489430639550631023
@@ -341,7 +341,7 @@ XEQ 00
 16
 XEQ 00
 599
-690
+683.13
 XEQ 00
 629
 3.888416786402212672602009014166158
@@ -353,7 +353,7 @@ XEQ 00
 17
 XEQ 00
 600
-670
+650.59
 XEQ 00
 630
 11573356874.21523667821067821067821
@@ -438,7 +438,7 @@ XEQ 95
 STO 90
 161
 STO 91
-"VERSION 1.2.0"
+"VERSION 1.2.1"
 XEQ 94
 LBL A
 TONE 9
@@ -465,8 +465,7 @@ STO 47                ; iterations per block (fixed work)
 STO 45                ; iterations done
 TIME
 STO 42
-LBL 10                ; run one block; repeat blocks until >= 10 s
-RCL 47
+RCL 47                ; one full block
 STO 16
 LBL 49
 XEQ IND 43            ; one iteration of test k -> checksum in X
@@ -474,11 +473,12 @@ STO 44
 DSE 16
 GTO 49
 RCL 47
-STO+ 45
+STO 45
+LBL 10                ; then single iterations until >= 10 s
 XEQ 03                ; elapsed seconds
 10
 X>Y?
-GTO 10
+GTO 80
 RDN
 1000
 *
@@ -556,6 +556,12 @@ RCL 13
 SETDS                 ; Plus42: original display size back
 LBL 48
 GTO G
+LBL 80                ; one more iteration
+XEQ IND 43
+STO 44
+1
+STO+ 45
+GTO 10
 LBL 03                ; seconds since R42 (TIME has 0.01 s resolution)
 TIME
 RCL 42
@@ -1339,7 +1345,8 @@ STO 91
 XEQ 94
 176
 STO 91
-"RELATIVE SPEED"
+"TIME VS DM42 "
+├"BATT"
 XEQ 94
 -32
 ENTER
@@ -1482,44 +1489,51 @@ LBL 64                ; bars, scores and footer
 RCL 87
 X=0?
 RTN
--1E99
-STO 81
 1.01
 STO 82
-LBL 69                ; fastest test, relative to the reference
-RCL 82
-IP
-610
-+
-RCL IND ST X
-RCL 81
-X<Y?
-X<>Y
-STO 81
-ISG 82
-GTO 69
-1.01
-STO 82
-LBL 70
-RCL 82
-IP
-610
-+
-RCL IND ST X
-RCL- 81
-E^X
-218
-*
-IP
-1
-+
-STO 84                ; bar width
+LBL 70                ; two bars per test
 RCL 82
 IP
 XEQ 74
-STO 85                ; row
+STO 85                ; text row
 174
-STO 86                ; col
+STO 86
+1
+STO 88                ; grey: DM42 on batteries = 180 px
+180
+STO 84
+RCL 85
+5
+-
+STO 85                ; grey dots sit in rows 5-6 of the pattern
+XEQ 90
+RCL 82
+IP
+XEQ 74
+STO 85
+174
+STO 86
+0
+STO 88                ; black: this run, same scale
+RCL 82
+IP
+610
++
+RCL IND ST X
++/-
+E^X                   ; ms / reference ms
+180
+*
+0.5
++
+IP
+1
+X<Y?
+X<>Y                  ; at least 1 px
+218
+X>Y?
+X<>Y                  ; at most 218 px
+STO 84
 XEQ 90
 ISG 82
 GTO 70
@@ -1566,7 +1580,7 @@ XEQ 65
 XEQ 94
 190
 STO 91
-"V1.2.0"
+"V1.2.1"
 XEQ 94
 316
 STO 91
@@ -1603,10 +1617,18 @@ RCL 85
 RCL 86
 AGRAPH
 RTN
-LBL b                 ; 40 bar columns ('>' = 0x3E)
-">>>>>>>>>>>>>>>"
-├">>>>>>>>>>>>>>"
-├">>>>>>>>>>>"
+LBL b                 ; 40 bar columns: R88=0 black, R88=1 grey
+RCL 88
+X!=0?
+GTO 79
+"xxxxxxxxxxxxxxx"     ; 'x' = 0x78: rows 3-6
+├"xxxxxxxxxxxxxx"
+├"xxxxxxxxxxx"
+RTN
+LBL 79                ; '@' / ' ' = rows 6 / 5: a grey checkerboard
+"@ @ @ @ @ @ @ @"
+├" @ @ @ @ @ @ @"
+├" @ @ @ @ @ "
 RTN
 LBL c                 ; append pass count
 RCL 48
