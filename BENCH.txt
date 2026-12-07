@@ -1,10 +1,13 @@
 ; =====================================================================
-;  BENCH v1.1.10 - Free42 / DM42 benchmark & graphics showcase
+;  BENCH v1.2.0 - Free42 / DM42 benchmark & graphics showcase
 ;  XEQ "BENCH". Graphics on a DM42 (GrMod 3) or any display >= 400x240;
 ;  Plus42: the display is set to 30x67 for the run and restored after.
 ;  Text-only results on smaller displays (Free42).
-;  10 tests timed in ms (repeated until >= 0.5 s for resolution),
-;  each checked against a reference value.
+;  Each test runs a fixed block of iterations (about 2 minutes in total
+;  on a DM42 on batteries). Fast devices repeat the block until the
+;  test has run for at least 10 s. Results are ms per iteration and a
+;  score: DM42 on batteries = 1000, for CALCULATION and GRAPHICS.
+;  Each test's result is checked against a reference value.
 ;  Restores your registers, SIZE, Sigma-register, angle & date mode.
 ;  Sets the curve-fit model to LINF.
 ; =====================================================================
@@ -15,7 +18,7 @@ LBL 01
 L4STK
 RCL "REGS"            ; save registers + SIZE
 STO "BREGS"
-SIZE 600
+SIZE 650
 SIGMAREG?
 STO 33
 0
@@ -236,6 +239,128 @@ XEQ 04
 25
 255
 XEQ 04
+; tables: R581.. iterations per block, R591.. reference ms/iteration
+; (DM42 on batteries), R621.. expected checksums, R631.. tolerances
+581
+3
+XEQ 00
+591
+4390
+XEQ 00
+621
+112.5000000000000000000000000000062
+XEQ 00
+631
+1E-20
+XEQ 00
+582
+2
+XEQ 00
+592
+6420
+XEQ 00
+622
+1526
+XEQ 00
+632
+0
+XEQ 00
+583
+4
+XEQ 00
+593
+3080
+XEQ 00
+623
+87684136275
+XEQ 00
+633
+0
+XEQ 00
+584
+6
+XEQ 00
+594
+2040
+XEQ 00
+624
+2930.318950414026946904157231023997
+XEQ 00
+634
+1E-20
+XEQ 00
+585
+6
+XEQ 00
+595
+2180
+XEQ 00
+625
+1.699999999999999999999999999999993
+XEQ 00
+635
+1E-20
+XEQ 00
+586
+11
+XEQ 00
+596
+1010
+XEQ 00
+626
+10.29687491536113002966555795206315
+XEQ 00
+636
+1E-20
+XEQ 00
+587
+23
+XEQ 00
+597
+490
+XEQ 00
+627
+10365.23710168050652909808628744239
+XEQ 00
+637
+1E-20
+XEQ 00
+588
+48
+XEQ 00
+598
+233.33
+XEQ 00
+628
+5.339820760346256489430639550631023
+XEQ 00
+638
+1E-12
+XEQ 00
+589
+16
+XEQ 00
+599
+690
+XEQ 00
+629
+3.888416786402212672602009014166158
+XEQ 00
+639
+1E-7
+XEQ 00
+590
+17
+XEQ 00
+600
+670
+XEQ 00
+630
+11573356874.21523667821067821067821
+XEQ 00
+640
+1E-20
+XEQ 00
 ; ---------------- which screen? ----------------
 0
 SF 25
@@ -313,16 +438,17 @@ XEQ 95
 STO 90
 161
 STO 91
-"VERSION 1.1.10"
+"VERSION 1.2.0"
 XEQ 94
 LBL A
 TONE 9
 ; ---------------- main loop: tests 1..10 ----------------
 0
 STO 48                ; pass count
-STO 49                ; total time
 1.01
 STO 41
+TIME
+STO 18                ; start of the run
 LBL 02
 RCL 41
 IP
@@ -330,39 +456,50 @@ STO 46                ; k
 10
 +
 STO 43                ; test label 11..20
+RCL 46
+580
++
+RCL IND ST X
+STO 47                ; iterations per block (fixed work)
 0
-STO 45                ; runs
+STO 45                ; iterations done
 TIME
 STO 42
-LBL 10                ; repeat the test until >= 0.5 s has passed
-XEQ IND 43            ; run test k -> checksum in X
+LBL 10                ; run one block; repeat blocks until >= 10 s
+RCL 47
+STO 16
+LBL 49
+XEQ IND 43            ; one iteration of test k -> checksum in X
 STO 44
-1
+DSE 16
+GTO 49
+RCL 47
 STO+ 45
 XEQ 03                ; elapsed seconds
-0.5
+10
 X>Y?
 GTO 10
 RDN
-RCL/ 45
 1000
-*                     ; ms per run
-STO+ 49
+*
+RCL/ 45               ; ms per iteration
 RCL 46
 50
 +
 X<>Y
-STO IND ST Y          ; R51..R60 = times
+STO IND ST Y          ; R51..R60 = ms per iteration
+RCL 45
+RCL 46
+600
++
+X<>Y
+STO IND ST Y          ; R601..R610 = iterations
 RCL 44
 RCL 46
 60
 +
 X<>Y
 STO IND ST Y          ; R61..R70 = checksums
-RCL 46
-70
-+
-XEQ IND ST X          ; reference: Y=tolerance X=expected
 XEQ 81                ; -> 1 pass / 0 fail
 STO+ 48
 RCL 46
@@ -393,6 +530,11 @@ XEQ 63                ; add the result row
 LBL 06
 ISG 41
 GTO 02
+RCL 18
+STO 42
+XEQ 03
+STO 18                ; run time in seconds
+XEQ 71                ; scores
 XEQ 64                ; bars, total, footer
 XEQ B                 ; results matrix "BRES" (+ printout in text mode)
 TONE 5
@@ -453,13 +595,13 @@ SF 34
 RCL 39
 X!=0?
 SF 35
-"T="                  ; result message
-RCL 49
-XEQ 65
-├" MS "
+"SCORE "              ; result message
+RCL 15
+XEQ 72
+├" ("
 XEQ c
-├"/10"
-RCL 49                ; X = total ms
+├"/10)"
+RCL 15                ; X = score
 RCL "BREGS"           ; restore registers + SIZE
 STO "REGS"
 RDN
@@ -1177,28 +1319,36 @@ XEQ 95
 ENTER
 1
 PIXEL
-24
+23
 STO 90
 6
 STO 91
 "TEST"
 XEQ 94
-76
+70
 STO 91
-"TIME MS"
+"ITER"
 XEQ 94
-128
+112
+STO 91
+"MS/ITER"
+XEQ 94
+160
 STO 91
 "OK"
 XEQ 94
-148
+176
 STO 91
-"RELATIVE TIME"
+"RELATIVE SPEED"
 XEQ 94
--33
+-32
 ENTER
 1
 PIXEL
+-142
+ENTER
+1
+PIXEL                 ; CALCULATION above, GRAPHICS below
 RTN
 LBL 63                ; result row for test k (in X)
 STO 98
@@ -1206,11 +1356,8 @@ RCL 87
 X=0?
 RTN
 RCL 98
-16
-*
-21
-+
-STO 90                ; row = 16k + 21
+XEQ 74
+STO 90                ; row
 6
 STO 91
 RCL 98
@@ -1218,16 +1365,25 @@ RCL 98
 +
 XEQ IND ST X          ; name
 XEQ 94
-76
+70
+STO 91
+CLA
+RCL 98
+600
++
+RCL IND ST X
+XEQ 72                ; iterations
+XEQ 94
+112
 STO 91
 CLA
 RCL 98
 50
 +
 RCL IND ST X
-XEQ 65                ; time
+XEQ 65                ; ms per iteration
 XEQ 94
-130
+162
 STO 91
 RCL 98
 70
@@ -1239,18 +1395,101 @@ X=0?
 "!"                   ; cross
 XEQ 94
 RTN
-LBL 64                ; bars, total and footer
+LBL 74                ; row for test k: CALCULATION tests 3..10 first
+7                     ; then GRAPHICS tests 1, 2
++
+10
+MOD
+STO 99
+14
+*
+34
++
+RCL 99
+8
+/
+IP
+5
+*
++
+RTN
+LBL 71                ; scores: R15 total, R16 calculation, R17 graphics
+0
+STO 16
+STO 17
+1.01
+STO 82
+LBL 76
+RCL 82
+IP
+STO 98
+590
++
+RCL IND ST X
+STO 99                ; reference ms (DM42 on batteries)
+RCL 98
+50
++
+RCL IND ST X
+RCL 99
+X<>Y
+/
+LN                    ; ln(speed vs reference)
+RCL 98
+610
++
+X<>Y
+STO IND ST Y          ; R611..R620
+RCL 98
+2
+X<Y?
+GTO 77
+RDN
+RDN
+STO+ 17
+GTO 78
+LBL 77
+RDN
+RDN
+STO+ 16
+LBL 78
+ISG 82
+GTO 76
+RCL 16
+RCL+ 17
+10
+/
+E^X
+1000
+*
+STO 15                ; geometric mean of all 10
+RCL 16
+8
+/
+E^X
+1000
+*
+STO 16
+RCL 17
+2
+/
+E^X
+1000
+*
+STO 17
+RTN
+LBL 64                ; bars, scores and footer
 RCL 87
 X=0?
 RTN
-0
+-1E99
 STO 81
 1.01
 STO 82
-LBL 69                ; slowest test
+LBL 69                ; fastest test, relative to the reference
 RCL 82
 IP
-50
+610
 +
 RCL IND ST X
 RCL 81
@@ -1264,12 +1503,12 @@ STO 82
 LBL 70
 RCL 82
 IP
-50
+610
 +
 RCL IND ST X
-RCL 81
-/
-242
+RCL- 81
+E^X
+218
 *
 IP
 1
@@ -1277,44 +1516,57 @@ IP
 STO 84                ; bar width
 RCL 82
 IP
-16
-*
-21
-+
+XEQ 74
 STO 85                ; row
-148
+174
 STO 86                ; col
 XEQ 90
 ISG 82
 GTO 70
--190
+-177
 ENTER
 1
 PIXEL
-196
+181
 STO 90
 -1
 STO 91                ; centred
-"TOTAL "
-RCL 49
-XEQ 65
-├" MS"
+"SCORE "
+RCL 15
+XEQ 72
 XEQ 95
--214
+199
+STO 90
+6
+STO 91
+"CALCULATION "
+RCL 16
+XEQ 72
+XEQ 94
+226
+STO 91
+"GRAPHICS "
+RCL 17
+XEQ 72
+XEQ 94
+-211
 ENTER
 1
 PIXEL
-222
+218
 STO 90
 6
 STO 91
 "PASS "
 XEQ c
-├"/10"
+├"/10  RUN "
+RCL 18
+XEQ 65
+├" S"
 XEQ 94
-172
+190
 STO 91
-"V1.1.10"
+"V1.2.0"
 XEQ 94
 316
 STO 91
@@ -1410,10 +1662,10 @@ RTN
 10
 STO/ 97
 GTO 68
-LBL B                 ; "BRES" = [ms, pass] per test; text mode: print
+LBL B                 ; "BRES" = [iterations, ms/iteration, score, pass]
 10
 ENTER
-2
+4
 NEWMAT
 STO "BRES"
 INDEX "BRES"
@@ -1423,9 +1675,24 @@ LBL C
 RCL 82
 IP
 STO 98
+600
++
+RCL IND ST X
+STOEL
+J+
+RCL 98
 50
 +
 RCL IND ST X
+STOEL
+J+
+RCL 98
+610
++
+RCL IND ST X
+E^X
+1000
+*
 STOEL
 J+
 RCL 98
@@ -1445,6 +1712,12 @@ RCL 98
 XEQ IND ST X          ; name
 ├" "
 RCL 98
+600
++
+RCL IND ST X
+XEQ 72
+├"X "
+RCL 98
 50
 +
 RCL IND ST X
@@ -1462,7 +1735,61 @@ PRA
 LBL D
 ISG 82
 GTO C
+RCL 87
+X!=0?
 RTN
+FC? 21
+RTN
+"CALCULATION "
+RCL 16
+XEQ 72
+PRA
+"GRAPHICS "
+RCL 17
+XEQ 72
+PRA
+"RUN "
+RCL 18
+XEQ 65
+├" S"
+PRA
+RTN
+LBL 72                ; append X (>=0) to ALPHA as a whole number
+0.5
++
+IP
+STO 96
+1
+STO 97
+LBL 73
+RCL 97
+10
+*
+RCL 96
+X<Y?
+GTO 75
+10
+STO* 97
+GTO 73
+LBL 75
+RCL 96
+RCL 97
+/
+IP
+48
++
+XTOA
+48
+-
+RCL* 97
+STO- 96
+RCL 97
+1
+X=Y?
+RTN
+10
+STO/ 97
+GTO 75
 ; ---------------- test names ----------------
 LBL 51
 "SPIRO"
@@ -1494,52 +1821,18 @@ RTN
 LBL 60
 "ALPHA/BASE"
 RTN
-; ---------------- reference values: Y=tolerance X=expected ----------------
-LBL 71
-1E-20
-112.5000000000000000000000000000062
-RTN
-LBL 72
-0
-1526
-RTN
-LBL 73
-0
-87684136275
-RTN
-LBL 74
-1E-20
-2930.318950414026946904157231023997
-RTN
-LBL 75
-1E-20
-1.699999999999999999999999999999993
-RTN
-LBL 76
-1E-20
-10.29687491536113002966555795206315
-RTN
-LBL 77
-1E-20
-10365.23710168050652909808628744239
-RTN
-LBL 78
-1E-12
-5.339820760346256489430639550631023
-RTN
-LBL 79
-1E-7
-3.888416786402212672602009014166158
-RTN
-LBL 80
-1E-20
-11573356874.21523667821067821067821
-RTN
 ; ---------------- pass check: X=expected Y=tol -> 1/0 ----------------
-LBL 81
-STO 01
-RDN
-STO 02
+LBL 81                ; pass check for test k (R46) -> 1 / 0
+RCL 46
+620
++
+RCL IND ST X
+STO 01                ; expected checksum
+RCL 46
+630
++
+RCL IND ST X
+STO 02                ; relative tolerance
 RCL 44
 RCL- 01
 ABS
@@ -1557,6 +1850,9 @@ RTN
 ;  Text drawing (5x7 font in R132..R190, built by the font loader)
 ;  R90 = row, R91 = column.  XEQ 94 small, XEQ 95 double size.
 ; =====================================================================
+LBL 00                ; table loader: Y=register X=value
+STO IND ST Y
+RTN
 LBL 04                ; font loader: Y=char code X=glyph
 X<>Y
 100
