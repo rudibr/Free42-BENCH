@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.2.4**
+**Version 1.2.5**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It runs ten tests that cover most of the calculator's function groups, checks each result against a reference value,
@@ -45,7 +45,7 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | File | |
 |---|---|
 | `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
-| `BENCH.raw` | The encoded program (6780 bytes), ready to copy to the DM42. |
+| `BENCH.raw` | The encoded program (6827 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -141,6 +141,7 @@ Changing a test changes its checksum, so update its reference value there to mat
 ## What it changes and restores
 
 - It saves `REGS` (registers and SIZE) to a variable `BREGS` and restores it at the end. It uses SIZE 650 while running.
+  If you have deleted `REGS` (so there are no registers at all), BENCH runs with its own registers and deletes `REGS` again at the end.
 - It restores the Σ-register pointer, the angle mode (DEG/RAD/GRAD), the date format (MDY/DMY/YMD) and flags 34/35.
 - It runs with a local 4-level stack (`L4STK`), so it works in NSTK mode too. The stack contents aren't kept.
 - It sets the curve-fit model to LINF.
@@ -218,6 +219,7 @@ which BENCH was tested in, SwissMicros for the DM42, and [folkdeath95](https://f
 
 ## Version history
 
+- **1.2.5** (2026-12-07): works when the `REGS` variable has been deleted (it used to stop with NONEXISTENT); `REGS` is deleted again at the end.
 - **1.2.4** (2026-12-07): fixes "Insufficient Memory" on a second run on the DM42. The font matrix `"BF"` is released before it is deleted at the end,
   and every run starts by shrinking any old `"BF"`, deleting variables an interrupted run left behind, and restoring the registers from an old `BREGS`.
 - **1.2.3** (2026-12-07): larger text: an 8 × 11 font (the 5 × 7 font scaled 1.5×) everywhere, with the title and score in bold at the same size.
