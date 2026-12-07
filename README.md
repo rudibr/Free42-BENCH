@@ -1,6 +1,6 @@
 # Free42-BENCH
 
-**Version 1.2.2**
+**Version 1.2.3**
 
 A benchmark and graphics showcase for the SwissMicros DM42 (Free42).
 It runs ten tests that cover most of the calculator's function groups, checks each result against a reference value,
@@ -15,7 +15,7 @@ A run takes about 2 minutes on a DM42 on batteries.
 
 | Spiro | 3D surface | Results |
 |---|---|---|
-| ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results, log scale (F1)](img/results.png) |
+| ![Spiro](img/spiro.png) | ![3D surface](img/3d-surface.png) | ![Results, log scale (key 2)](img/results.png) |
 
 *(Screenshots from Plus42 in DM42 mode in a browser. The times are that PC's, not a DM42's.)*
 
@@ -45,7 +45,7 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | File | |
 |---|---|
 | `BENCH.txt` | The program listing, with comments. It encodes with [DM42EncoderDecoder](https://rudibr.github.io/DM42EncoderDecoder/) with no errors. The encoder shows three "Plus42 only" warnings, for `GETDS` and `SETDS`; these only run on Plus42, never on a DM42. |
-| `BENCH.raw` | The encoded program (6196 bytes), ready to copy to the DM42. |
+| `BENCH.raw` | The encoded program (6680 bytes), ready to copy to the DM42. |
 
 ## Running it
 
@@ -54,7 +54,7 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 2. `XEQ "BENCH"`.
 3. The program draws the Spiro and 3D screens, then fills in the results table one test at a time.
    When the table is done, it shows the scores, plays a short tune and waits for a key.
-   Press **F1** to show the bars on a logarithmic scale and **F2** to go back to the linear scale, as often as you like.
+   Press **2** to show the bars on a logarithmic scale and **1** to go back to the linear scale, as often as you like.
 4. Press any other key (for example EXIT) to finish. The calculator goes back to the normal display, with `SCORE … (n/10)` in ALPHA, where n is the number of tests passed, and the score in X.
    The per-test results are left in the 10 × 4 matrix `"BRES"`: iterations, milliseconds per iteration, the test's own score, and pass = 1 / fail = 0.
 
@@ -63,10 +63,10 @@ The reference (1,000 points) is the author's DM42 on batteries, measured with v1
 | Column | Meaning |
 |---|---|
 | ITER | How many iterations of the test ran. |
-| MS/ITER | Milliseconds per iteration: the test's total time divided by ITER. **This is not the total time.** |
+| MS/IT | Milliseconds per iteration: the test's total time divided by ITER. **This is not the total time.** |
 | OK | ✓ if the result matched the reference value, ✗ if not. |
-| TIME VS DM42 BATT | **Linear scale (F2, the default).** Two bars. The **grey dotted** bar on top is the reference time of a DM42 on batteries, always 180 pixels long. The **black** bar below is this run's time per iteration on the same scale. A shorter black bar means faster: on a DM42 on USB it is about half the grey bar, on a PC only a sliver. A test slower than the reference sticks out past the grey bar. Best for comparing calculators. |
-| 1 … 1M | **Logarithmic scale (F1).** The bars now show speed: a longer black bar means faster. Each step of 10× takes 31 pixels, from 0.1× at the left edge to 1,000,000× at the right, with dotted lines at 1×, 10×, 100× … The grey bar ends at 1× (a DM42 on batteries). Best for fast devices, where you can read the speed of each test straight off the scale. |
+| TIME VS DM42 | **Linear scale (key 1, the default).** Two bars. The **grey dotted** bar on top is the reference time of a DM42 on batteries, always 120 pixels long. The **black** bar below is this run's time per iteration on the same scale. A shorter black bar means faster: on a DM42 on USB it is about half the grey bar, on a PC only a sliver. A test slower than the reference sticks out past the grey bar. Best for comparing calculators. |
+| 1 … 1M | **Logarithmic scale (key 2).** The bars now show speed: a longer black bar means faster. Each step of 10× takes about 21 pixels, from 0.1× at the left edge to 1,000,000× at the right, with dotted lines at 1×, 10×, 100× … and labels at 1, 100, 10K and 1M. The grey bar ends at 1× (a DM42 on batteries). Best for fast devices, where you can read the speed of each test straight off the scale. |
 
 The eight calculation tests come first, then a line, then the two graphics tests.
 Below the table: the **SCORE** for all ten tests, the **CALCULATION** and **GRAPHICS** scores, and the **RUN** time, which is the real time all the tests took.
@@ -127,8 +127,9 @@ The program also has a global label `BFN`. This is the function that SOLVE and I
 - **Checks.** Each test's checksum is compared with a reference value, which is exact for the integer tests
   and within a small relative tolerance for the others.
 
-All text on the graphics screen comes from a 5 × 7 font built into the program and drawn with `AGRAPH`.
-The title uses the same font at double size.
+All text on the graphics screen comes from an 8 × 11 font built into the program and drawn with `AGRAPH`,
+in two parts, because one `AGRAPH` row is only 8 pixels tall. The font is the 5 × 7 font scaled up 1.5×. At the start BENCH unpacks it into
+a 59 × 16 matrix `"BF"`, which is deleted again at the end. The title and the score are drawn bold.
 
 ## Running time
 
@@ -174,7 +175,7 @@ No program code was copied from elsewhere. Some tests, though, are well-known id
 saving and restoring the calculator's settings, the screen detection (DM42, Plus42, Free42), the text drawing (including the double-size font)
 and the results screen.
 
-**The 5 × 7 pixel font** is based on `glcdfont.c` from the [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library).
+**The pixel font** (8 × 11 on the calculator, 5 × 7 in the results image) is based on `glcdfont.c` from the [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library).
 29 of BENCH's 41 characters are identical to it. Most of the others are slightly different versions of the same letters, in the style of the classic
 HD44780 LCD font, and the ✓ and ✗ symbols were drawn for BENCH. The Adafruit GFX Library is under this licence:
 
@@ -215,6 +216,9 @@ which BENCH was tested in, SwissMicros for the DM42, and [folkdeath95](https://f
 
 ## Version history
 
+- **1.2.3** (2026-12-07): larger text: an 8 × 11 font (the 5 × 7 font scaled 1.5×) everywhere, with the title and score in bold at the same size.
+  The scale keys are now **1** (linear) and **2** (log), because F1 opens the help on a DM42. New layout: the version is in the title line,
+  CALCULATION and GRAPHICS are on their own line, and the bars are 144 pixels wide.
 - **1.2.2** (2026-12-07): on the results screen, F1 shows the bars on a logarithmic scale (with labels 1 … 1M and dotted gridlines) and F2 on the linear scale; any other key finishes.
 - **1.2.1** (2026-12-07): two bars per test: a grey dotted bar for the reference DM42 on batteries above a black bar for this run, on the same time scale.
   After the first block, faster devices add single iterations instead of whole blocks, so a DM42 on USB no longer takes longer than on batteries.
